@@ -10,80 +10,142 @@
 <body>
 
     <header id="cabecalho">
-        <h1>👟 Minha Loja</h1>
-        <nav id="nav-usuario">
-            <button id="botao-meus-pedidos" hidden>Meus Pedidos</button>
-            <button id="botao-sair" hidden>Sair</button>
-        </nav>
-    </header>
+
+    <!-- 1. Hamburguer abre o drawer -->
+    <button id="botao-menu" aria-label="Abrir menu">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <!-- 2. Logo centralizado -->
+    <div id="logo">
+        <span>👟</span> Minha Loja
+    </div>
+
+    <!-- 3. Ícones da direita -->
+    <div id="icones-header">
+        <button id="botao-conta" aria-label="Conta">
+            <i class="fa-solid fa-user"></i>
+        </button>
+        <button id="botao-carrinho-header" aria-label="Carrinho">
+            <i class="fa-solid fa-cart-shopping"></i>
+        </button>
+    </div>
+
+</header>
+
+<!-- 4. Drawer lateral -->
+<div id="overlay-menu"></div>
+<nav id="drawer-menu">
+    <button id="fechar-menu" aria-label="Fechar menu">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+    <ul>
+        <li><button id="botao-meus-pedidos" hidden>Meus Pedidos</button></li>
+       
+    </ul>
+</nav>
+
+    <!-- Drawer de autenticação -->
+    <div id="overlay-auth"></div>
+<aside id="drawer-auth">
+    <div id="header-drawer-auth">
+        <span id="titulo-drawer-auth">Entrar</span>
+        <button id="fechar-auth" aria-label="Fechar">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <!-- Painel de login/cadastro (deslogado) -->
+    <div id="painel-auth">
+        <form id="form-auth">
+            <div id="abas-auth">
+                <button type="button" id="aba-entrar" class="aba-ativa">Entrar</button>
+                <button type="button" id="aba-cadastro">Criar conta</button>
+            </div>
+
+            <div id="campo-nome" hidden>
+                <div class="campo-form">
+                    <label for="nome-cadastro">Nome</label>
+                    <input type="text" id="nome-cadastro">
+                </div>
+            </div>
+
+            <div class="campo-form">
+                <label for="email-auth">Email</label>
+                <input type="email" id="email-auth" required>
+            </div>
+
+            <div class="campo-form senha-wrapper">
+                <label for="senha-auth">Senha</label>
+                <input type="password" id="senha-auth" required>
+                <button type="button" class="toggle-senha" id="toggle-senha-auth">
+                    <i class="fa fa-eye"></i>
+                </button>
+            </div>
+
+            <button type="submit" id="botao-auth-submit">Entrar</button>
+            <p id="mensagem-auth"></p>
+        </form>
+    </div>
+
+    <!-- Painel do usuário logado -->
+    <div id="painel-usuario" hidden>
+        <p id="nome-usuario-drawer"></p>
+        <button id="botao-sair-drawer">Sair</button>
+    </div>
+</aside>
 
     <main>
 
-        <!-- Login e Cadastro -->
-<section id="area-auth">
-    <form id="form-auth">
-        <div id="abas-auth">
-            <button type="button" id="aba-entrar" class="aba-ativa">Entrar</button>
-            <button type="button" id="aba-cadastro">Criar conta</button>
-        </div>
+    <!-- Histórico de pedidos -->
+    <div id="area-pedidos" hidden></div>
 
-    <div id="campo-nome" hidden>
+    <!-- Formulário de cadastro de produto (só dono) -->
+    <form id="form-produto" hidden>
+        <h2>Cadastrar Produto</h2>
+
+        
         <div class="campo-form">
-            <label for="nome-cadastro">Nome</label>
-            <input type="text" id="nome-cadastro">
-        </div>
-    </div>
-        <div class="campo-form">
-            <label for="email-auth">Email</label>
-            <input type="email" id="email-auth" required>
-        </div>
-
-        <div class="campo-form">
-            <label for="senha-auth">Senha</label>
-            <input type="password" id="senha-auth" required>
-            <button type="button" class="toggle-senha" id="toggle-senha-auth">👁️</button>
-        </div>
-
-        <button type="submit" id="botao-auth-submit">Entrar</button>
-        <p id="mensagem-auth"></p>
-    </form>
-</section>
-
-        <!-- Histórico de pedidos -->
-        <div id="area-pedidos" hidden></div>
-
-        <!-- Formulário de cadastro de produto (só dono) -->
-        <form id="form-produto" hidden>
-            <h2>Cadastrar Produto</h2>
-            <label for="nome-produto">Nome</label>
+            <label for="" class="nome-produto">Nome</label>
             <input type="text" name="nome" id="nome-produto" required>
+        </div>
 
+        <div class="campo-form">
             <label for="preco-produto">Preço</label>
             <input type="number" name="preco" id="preco-produto" step="0.01" min="0" required>
-
-            <button type="submit">Cadastrar Produto</button>
-            <p id="mensagem-produto"></p>
-        </form>
-
-        <!-- Produtos e Carrinho lado a lado -->
-        <div id="area-loja">
-
-            <section id="area-produtos">
-                <h2>Produtos</h2>
-                <ul id="lista-produtos"></ul>
-            </section>
-
-            <section id="area-carrinho">
-                <h2>Carrinho</h2>
-                <ul id="lista-carrinho"></ul>
-                <p id="total-carrinho"></p>
-                <button id="botao-finalizar" type="button">Finalizar pedido</button>
-                <p id="mensagem-carrinho"></p>
-            </section>
-
         </div>
+        
+        <button type="submit">Cadastrar Produto</button>
+        <p id="mensagem-produto"></p>
+    </form>
 
-    </main>
+    <!-- Grid de produtos -->
+    <section id="area-produtos">
+        <div id="grid-produtos"></div>
+    </section>
+
+    <!-- Tela de detalhe do produto -->
+    <section id="area-detalhe" hidden>
+        <button id="botao-voltar">← Voltar</button>
+        <div id="detalhe-produto"></div>
+    </section>
+
+</main>
+
+<!-- Carrinho lateral -->
+<div id="overlay-carrinho"></div>
+<aside id="drawer-carrinho">
+    <div id="header-carrinho">
+        <h2>Carrinho</h2>
+        <button id="fechar-carrinho" aria-label="Fechar carrinho">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <ul id="lista-carrinho"></ul>
+    <p id="total-carrinho">Total: R$ 0.00</p>
+    <button id="botao-finalizar" type="button">Finalizar pedido</button>
+    <p id="mensagem-carrinho"></p>
+</aside>
 
     <script src="script.js"></script>
 </body>

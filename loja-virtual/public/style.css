@@ -1,196 +1,532 @@
-/* ===== HEADER ===== */
-#cabecalho {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #1a1a1a;
-    color: white;
-    padding: 16px 24px;
-    margin-bottom: 30px;
-}
+/* ===== RESET E BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-#cabecalho h1 {
-    margin: 0;
-    font-size: 22px;
-    letter-spacing: 1px;
-}
-
-#nav-usuario {
-    display: flex;
-    gap: 10px;
-}
-
-#nav-usuario button {
-    background-color: transparent;
-    border: 1px solid white;
-    color: white;
-    padding: 6px 14px;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-#nav-usuario button:hover {
-    background-color: white;
-    color: #1a1a1a;
-}
-
-.toggle-senha {
-    width: auto;
-    padding: 6px 10px;
-    background-color: #705b8d;
-    margin-top: 4px;
+:root {
+    --cor-primaria: #E8451A;
+    --cor-primaria-escura: #c43a15;
+    --cor-fundo: #f5f5f5;
+    --cor-branco: #ffffff;
+    --cor-texto: #222222;
+    --cor-borda: #dddddd;
+    --altura-header: 60px;
 }
 
 body {
     font-family: Arial, sans-serif;
-    margin: 0;
-    box-sizing: border-box;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
 }
 
-main {
-    padding: 30px;
-    box-sizing: border-box;
+/* ===== HEADER ===== */
+#cabecalho {
+    /* 1. Fixo no topo, sempre visível ao rolar */
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--altura-header);
+    background: var(--cor-primaria);
+    color: var(--cor-branco);
+
+    /* 2. Três colunas: hamburguer | logo | ícones */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 100;
 }
 
-form {
-    flex: 1;
-    min-width: 250px;
-    background: #f9f9f9;
+#logo {
+    /* 3. Centralizado absoluto para não depender dos vizinhos */
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.2rem;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+#icones-header {
+    /* 4. Agrupa os dois ícones da direita */
+    display: flex;
+    gap: 12px;
+}
+
+/* 5. Botões do header sem fundo */
+#cabecalho button,
+#icones-header button {
+    background: none;
+    border: none;
+    color: var(--cor-branco);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 4px;
+}
+
+#cabecalho button:hover,
+#icones-header button:hover {
+    opacity: 0.8;
+}
+
+/* ===== DRAWER ===== */
+#overlay-menu {
+    /* 6. Fundo escuro atrás do drawer, começa invisível */
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+}
+
+#drawer-menu {
+    /* 7. Painel lateral, começa fora da tela */
+    position: fixed;
+    top: 0; left: 0;
+    width: 260px;
+    height: 100%;
+    background: var(--cor-branco);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 300;
     padding: 16px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    margin-bottom: 15px;
 }
 
+#drawer-menu.aberto {
+    /* 8. Classe que entra na tela */
+    transform: translateX(0);
+}
+
+#overlay-menu.visivel {
+    display: block;
+}
+
+#fechar-menu {
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    cursor: pointer;
+    margin-bottom: 24px;
+    display: block;
+}
+
+#drawer-menu ul {
+    list-style: none;
+}
+
+#drawer-menu ul li {
+    margin-bottom: 12px;
+}
+
+/* 9. Botões dentro do drawer */
+#drawer-menu button {
+    background: none;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+    color: var(--cor-texto);
+    padding: 8px 0;
+    width: 100%;
+    text-align: left;
+}
+
+#drawer-menu button:hover {
+    color: var(--cor-primaria);
+}
+
+/* ===== ESPAÇO PRA COMPENSAR O HEADER FIXO ===== */
+main {
+    margin-top: calc(var(--altura-header) + 16px);
+    padding: 0 16px;
+}
+
+/* ===== FORMULÁRIOS ===== */
 .campo-form {
     display: flex;
-    flex-direction: column; /* Joga o input para baixo do label */
+    flex-direction: column;
     margin-bottom: 12px;
 }
 
 .campo-form label {
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     font-weight: bold;
     font-size: 14px;
 }
 
 .campo-form input {
-    padding: 4px;
+    padding: 8px;
     font-size: 14px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--cor-borda);
     border-radius: 4px;
 }
 
-.campo-form button {
-    align-self: flex-start;
+form {
+    max-width: 360px;
+    background: var(--cor-branco);
+    padding: 20px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    margin-bottom: 16px;
 }
 
-button {
-    padding: 8px 10px;
-    background-color: #381263e6;
-    color: white;
+/* ===== BOTÃO PADRÃO ===== */
+button[type="submit"] {
+    padding: 10px 16px;
+    background: var(--cor-primaria);
+    color: var(--cor-branco);
     border: none;
     border-radius: 4px;
     cursor: pointer;
     font-size: 14px;
+    width: 100%;
 }
 
-button:hover {
-    background-color: #48276ee0;
+button[type="submit"]:hover {
+    background: var(--cor-primaria-escura);
 }
 
-.form-loja label {
-    margin-bottom: 5px;
+/* ===== GRID DE PRODUTOS ===== */
+#grid-produtos {
+    display: grid;
+    /* 1. 4 colunas no desktop */
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 16px 0;
+}
+
+/* 2. 2 colunas no mobile */
+@media (max-width: 600px) {
+    #grid-produtos {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ===== CARD DE PRODUTO ===== */
+.card-produto {
+    background: var(--cor-branco);
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+}
+
+.card-produto:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* 3. Placeholder da foto */
+.card-foto {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #aaa;
+    font-size: 2rem;
+}
+
+.card-info {
+    padding: 10px;
+}
+
+.card-nome {
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.card-preco {
+    font-size: 1rem;
     font-weight: bold;
-    font-size: 14px;
+    color: var(--cor-primaria);
 }
 
-.form-loja input{
-    padding: 8px;
-    font-size: 14px;
-    border: 1px solid #ccc;
-    border-radius: 4px; 
+/* ===== TELA DE DETALHE ===== */
+#botao-voltar {
+    background: none;
+    border: none;
+    color: var(--cor-primaria);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 8px 0;
+    margin-bottom: 16px;
+    display: block;
 }
 
-#lista-produtos{
-    list-style: none;
-    padding: 0;
-    max-width: 400px;
+#detalhe-produto {
+    max-width: 480px;
 }
 
-#lista-produtos li{
+.detalhe-foto {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #aaa;
+    font-size: 4rem;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.detalhe-nome {
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.detalhe-preco {
+    font-size: 1.5rem;
+    color: var(--cor-primaria);
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+.botao-adicionar-detalhe {
+    width: 100%;
+    padding: 14px;
+    background: var(--cor-primaria);
+    color: var(--cor-branco);
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+.botao-adicionar-detalhe:hover {
+    background: var(--cor-primaria-escura);
+}
+
+/* ===== CARRINHO LATERAL ===== */
+#overlay-carrinho {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+}
+
+#drawer-carrinho {
+    /* 4. Entra pela direita */
+    position: fixed;
+    top: 0; right: 0;
+    width: 320px;
+    height: 100%;
+    background: var(--cor-branco);
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    z-index: 300;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+#drawer-carrinho.aberto {
+    transform: translateX(0);
+}
+
+#overlay-carrinho.visivel {
+    display: block;
+}
+
+#header-carrinho {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #f9f9f9;
-    padding: 8px 10px;
-    margin-bottom: 8px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    font-size: 14px;
+    margin-bottom: 16px;
 }
 
-#lista-produtos li button {
-    padding: 6px 10px;
-    background-color: #63717f;
-    color: white;
+#header-carrinho h2 {
+    font-size: 1.1rem;
+}
+
+#fechar-carrinho {
+    background: none;
     border: none;
-    border-radius: 4px;
+    font-size: 1.3rem;
     cursor: pointer;
-    font-size: 13px;
 }
 
-#lista-produtos li button:hover {
-    background-color: #8395a7;
-}
-
-/* ===== LAYOUT DUAS COLUNAS ===== */
-
-#area-loja{
-    display: flex;
-    gap: 30px;
-    align-items: flex-start;
-}
-
-#area-produtos {
-    flex: 2;
-}
-
-#area-carrinho{
+#lista-carrinho {
+    list-style: none;
     flex: 1;
-    background: #f9f9f9;
-    border: 1px solid #ddd;
-    position: sticky;
-    top: 20px;
-    
+    overflow-y: auto;
 }
 
+#lista-carrinho li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--cor-borda);
+    font-size: 0.9rem;
+}
+
+#total-carrinho {
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+/* ===== ABAS AUTH ===== */
 #abas-auth {
     display: flex;
-    gap: 0;
-    margin-bottom: 20px;
-    border-bottom: 2px solid #ddd;
+    gap: 8px;
+    margin-bottom: 16px;
 }
 
 #abas-auth button {
     background: none;
-    color: #666;
     border: none;
-    border-bottom: 3px solid transparent;
-    border-radius: 0;
-    padding: 8px 20px;
-    margin-bottom: -2px;
+    border-bottom: 2px solid transparent;
+    padding: 6px 0;
+    font-size: 1rem;
     cursor: pointer;
-    font-size: 15px;
+    color: #888;
 }
 
 #abas-auth button.aba-ativa {
-    color: #1a1a1a;
-    border-bottom: 3px solid #1a1a1a;
+    border-bottom-color: var(--cor-primaria);
+    color: var(--cor-texto);
     font-weight: bold;
 }
 
-#abas-auth button:hover {
+/* ===== SENHA WRAPPER ===== */
+.senha-wrapper {
+    position: relative;
+}
+
+.senha-wrapper input {
+    padding-right: 36px;
+}
+
+.toggle-senha {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
     background: none;
-    color: #1a1a1a;
+    border: none;
+    cursor: pointer;
+    color: #888;
+    font-size: 1rem;
+}
+
+/* ===== HISTÓRICO DE PEDIDOS ===== */
+#area-pedidos {
+    max-width: 600px;
+    margin-bottom: 24px;
+}
+
+.card-pedido {
+    background: var(--cor-branco);
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.pedido-cabecalho {
+    /* 1. Número à esquerda, total à direita */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.pedido-numero {
+    font-weight: bold;
+    font-size: 0.95rem;
+}
+
+.pedido-total {
+    color: var(--cor-primaria);
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+.pedido-itens {
+    list-style: none;
+    border-top: 1px solid var(--cor-borda);
+    padding-top: 10px;
+}
+
+.pedido-itens li {
+    font-size: 0.88rem;
+    color: #555;
+    padding: 4px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.pedido-itens li:last-child {
+    border-bottom: none;
+}
+
+/* ===== DRAWER DE AUTH ===== */
+#overlay-auth {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+}
+
+#drawer-auth {
+    position: fixed;
+    top: 0; right: 0;
+    width: 320px;
+    height: 100%;
+    background: var(--cor-branco);
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    z-index: 300;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+#drawer-auth.aberto {
+    transform: translateX(0);
+}
+
+#overlay-auth.visivel {
+    display: block;
+}
+
+#header-drawer-auth {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+#header-drawer-auth span {
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+#fechar-auth {
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    cursor: pointer;
+}
+
+#painel-usuario {
+    flex-direction: column;
+    gap: 12px;
+}
+
+#nome-usuario-drawer {
+    font-size: 0.95rem;
+    color: #555;
+}
+
+#botao-sair-drawer {
+    padding: 10px;
+    background: var(--cor-primaria);
+    color: var(--cor-branco);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+#botao-sair-drawer:hover {
+    background: var(--cor-primaria-escura);
 }

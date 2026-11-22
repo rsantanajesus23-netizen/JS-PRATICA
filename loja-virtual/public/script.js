@@ -163,6 +163,16 @@ async function apagarProduto(id) {
 const botaoMeusPedidos = document.getElementById('botao-meus-pedidos');
 const areaMeusPedidos = document.getElementById('area-pedidos');
 
+botaoMeusPedidos.addEventListener('click', () => {
+    if (areaMeusPedidos.hidden) {
+        areaMeusPedidos.hidden = false;
+        carregarPedidos();
+    } else {
+        areaMeusPedidos.hidden = true;
+        areaMeusPedidos.innerHTML = '';
+    }
+});
+
 async function carregarPedidos() {
     const token = sessionStorage.getItem('token');
     if (!token) return;
@@ -179,68 +189,68 @@ async function carregarPedidos() {
             return;
         }
 
-        const ul = document.createElement('ul');
         pedidos.forEach(p => {
-            const li = document.createElement('li');
-            const itensDescricao = p.itens.map(i => `${i.nome} (${i.quantidade}x)`).join(', ');
-            li.textContent = `Pedido #${p.pedido_id} | Itens: ${itensDescricao} | Total: R$ ${p.total.toFixed(2)}`;
-            ul.appendChild(li);
+            // 1. Card de cada pedido
+            const card = document.createElement('div');
+            card.className = 'card-pedido';
+
+            // 2. Cabeçalho com número e total
+            const cabecalho = document.createElement('div');
+            cabecalho.className = 'pedido-cabecalho';
+            cabecalho.innerHTML = `
+                <span class="pedido-numero">Pedido #${p.pedido_id}</span>
+                <span class="pedido-total">R$ ${p.total.toFixed(2)}</span>
+            `;
+            card.appendChild(cabecalho);
+
+            // 3. Lista de itens
+            const ul = document.createElement('ul');
+            ul.className = 'pedido-itens';
+            p.itens.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = `${item.nome} (${item.quantidade}x) — R$ ${(item.preco * item.quantidade).toFixed(2)}`;
+                ul.appendChild(li);
+            });
+            card.appendChild(ul);
+
+            areaMeusPedidos.appendChild(card);
         });
-        areaMeusPedidos.appendChild(ul);
 
     } catch (erro) {
         console.error('Erro ao carregar pedidos:', erro);
     }
 }
 
-botaoMeusPedidos.addEventListener('click', () => {
-    if (areaMeusPedidos.hidden) {
-        areaMeusPedidos.hidden = false;
-        carregarPedidos();
-    } else {
-        areaMeusPedidos.hidden = true;
-        areaMeusPedidos.innerHTML = '';
-    }
-});
-
 // ===== LISTA DE PRODUTOS =====
 async function carregarProdutos() {
     const ehDono = await verificarPerfil();
 
     try {
-        const listaProdutos = document.getElementById('lista-produtos');
+        const grid = document.getElementById('grid-produtos');
         const resposta = await fetch('/produtos');
         if (!resposta.ok) throw new Error('Falha ao buscar os produtos.');
 
         produtos = await resposta.json();
-        listaProdutos.innerHTML = '';
+        grid.innerHTML = '';
 
         produtos.forEach(produto => {
-            const li = document.createElement('li');
-            li.textContent = `${produto.nome} - R$ ${produto.preco.toFixed(2)} `;
+            const card = document.createElement('div');
+            card.className = 'card-produto';
 
-            const botaoAdicionar = document.createElement('button');
-            botaoAdicionar.textContent = 'Adicionar';
-            botaoAdicionar.addEventListener('click', () => adicionarAoCarrinho(produto));
-            li.appendChild(botaoAdicionar);
+            // 1. Clique no card abre o detalhe
+            card.addEventListener('click', () => abrirDetalhe(produto, ehDono));
 
-            if (ehDono) {
-                const botaoEditar = document.createElement('button');
-                botaoEditar.textContent = 'Editar';
-                botaoEditar.style.marginLeft = '5px';
-                botaoEditar.style.color = 'orange';
-                botaoEditar.addEventListener('click', () => editarProdutoInline(produto, li));
-                li.appendChild(botaoEditar);
+            card.innerHTML = `
+                <div class="card-foto">
+                    <i class="fa-solid fa-box"></i>
+                </div>
+                <div class="card-info">
+                    <p class="card-nome">${produto.nome}</p>
+                    <p class="card-preco">R$ ${produto.preco.toFixed(2)}</p>
+                </div>
+            `;
 
-                const botaoApagar = document.createElement('button');
-                botaoApagar.textContent = 'Apagar';
-                botaoApagar.style.marginLeft = '5px';
-                botaoApagar.style.color = 'red';
-                botaoApagar.addEventListener('click', () => apagarProduto(produto.id));
-                li.appendChild(botaoApagar);
-            }
-
-            listaProdutos.appendChild(li);
+            grid.appendChild(card);
         });
 
     } catch (erro) {
@@ -249,27 +259,25 @@ async function carregarProdutos() {
 }
 
 // ===== EDITAR PRODUTO INLINE =====
-async function editarProdutoInline(produto, liElemento) {
+async function editarProdutoInline(produto, container) {
     const token = sessionStorage.getItem('token');
-    const conteudoOriginalHTML = liElemento.innerHTML;
 
-    liElemento.innerHTML = `
-        <input type="text" id="edit-nome-${produto.id}" value="${produto.nome}" style="width: 100px;">
-        <input type="number" id="edit-preco-${produto.id}" value="${produto.preco}" step="0.01" style="width: 60px;">
-        <button id="salvar-${produto.id}" style="color: green; margin-left: 5px;">Salvar</button>
-        <button id="cancelar-${produto.id}" style="color: gray; margin-left: 5px;">Cancelar</button>
+    container.innerHTML = `
+        <input type="text" id="edit-nome-${produto.id}" value="${produto.nome}">
+        <input type="number" id="edit-preco-${produto.id}" value="${produto.preco}" step="0.01">
+        <button id="salvar-${produto.id}" style="color:green; margin-top:8px;">Salvar</button>
+        <button id="cancelar-${produto.id}" style="color:gray; margin-top:8px;">Cancelar</button>
     `;
 
     document.getElementById(`cancelar-${produto.id}`).addEventListener('click', () => {
-        liElemento.innerHTML = conteudoOriginalHTML;
-        carregarProdutos();
+        abrirDetalhe(produto, true);
     });
 
     document.getElementById(`salvar-${produto.id}`).addEventListener('click', async () => {
         const novoNome = document.getElementById(`edit-nome-${produto.id}`).value;
         const novoPreco = Number(document.getElementById(`edit-preco-${produto.id}`).value);
 
-        if (!novoNome || novoPreco < 0) { alert('Preencha um nome válido e um preço maior ou igual a zero.'); return; }
+        if (!novoNome || novoPreco < 0) { alert('Nome válido e preço >= 0.'); return; }
 
         try {
             const resposta = await fetch(`/produtos/${produto.id}`, {
@@ -278,13 +286,76 @@ async function editarProdutoInline(produto, liElemento) {
                 body: JSON.stringify({ nome: novoNome, preco: novoPreco })
             });
             const dados = await resposta.json();
-            if (!resposta.ok) { alert(dados.erro || 'Erro ao atualizar o produto.'); return; }
-            carregarProdutos();
+            if (!resposta.ok) { alert(dados.erro || 'Erro ao atualizar.'); return; }
+            voltarParaGrid();
         } catch (erro) {
             console.error('Erro ao salvar edição:', erro);
-            alert('Erro de conexão ao salvar o produto.');
         }
     });
+}
+
+// ===== TELA DE DETALHE =====
+function abrirDetalhe(produto, ehDono) {
+    // 1. Troca as seções
+    document.getElementById('area-produtos').hidden = true;
+    document.getElementById('area-detalhe').hidden = false;
+
+    const container = document.getElementById('detalhe-produto');
+
+    container.innerHTML = `
+        <div class="detalhe-foto">
+            <i class="fa-solid fa-box"></i>
+        </div>
+        <p class="detalhe-nome">${produto.nome}</p>
+        <p class="detalhe-preco">R$ ${produto.preco.toFixed(2)}</p>
+        <button class="botao-adicionar-detalhe">🛒 Adicionar ao carrinho</button>
+        ${ehDono ? `
+            <button class="botao-editar-detalhe">✏️ Editar</button>
+            <button class="botao-apagar-detalhe">🗑️ Apagar</button>
+        ` : ''}
+    `;
+
+    // 2. Adiciona ao carrinho e abre o drawer
+    container.querySelector('.botao-adicionar-detalhe').addEventListener('click', () => {
+        adicionarAoCarrinho(produto);
+        drawerCarrinho.classList.add('aberto');
+        overlayCarrinho.classList.add('visivel');
+    });
+
+    if (ehDono) {
+        container.querySelector('.botao-editar-detalhe').addEventListener('click', () => {
+            editarProdutoInline(produto, container);
+        });
+        container.querySelector('.botao-apagar-detalhe').addEventListener('click', async () => {
+            await apagarProduto(produto.id);
+            voltarParaGrid();
+        });
+    }
+}
+
+function voltarParaGrid() {
+    document.getElementById('area-detalhe').hidden = true;
+    document.getElementById('area-produtos').hidden = false;
+    carregarProdutos();
+}
+
+document.getElementById('botao-voltar').addEventListener('click', voltarParaGrid);
+
+// ===== CARRINHO LATERAL =====
+const drawerCarrinho = document.getElementById('drawer-carrinho');
+const overlayCarrinho = document.getElementById('overlay-carrinho');
+
+document.getElementById('botao-carrinho-header').addEventListener('click', () => {
+    drawerCarrinho.classList.add('aberto');
+    overlayCarrinho.classList.add('visivel');
+});
+
+document.getElementById('fechar-carrinho').addEventListener('click', fecharCarrinho);
+overlayCarrinho.addEventListener('click', fecharCarrinho);
+
+function fecharCarrinho() {
+    drawerCarrinho.classList.remove('aberto');
+    overlayCarrinho.classList.remove('visivel');
 }
 
 // ===== AUTH (LOGIN / CADASTRO UNIFICADO) =====
@@ -376,13 +447,45 @@ formAuth.addEventListener('submit', async (e) => {
     }
 });
 
+// ===== DRAWER DE AUTH =====
+const drawerAuth = document.getElementById('drawer-auth');
+const overlayAuth = document.getElementById('overlay-auth');
+
+document.getElementById('botao-conta').addEventListener('click', () => {
+    drawerAuth.classList.add('aberto');
+    overlayAuth.classList.add('visivel');
+});
+
+document.getElementById('fechar-auth').addEventListener('click', fecharAuth);
+overlayAuth.addEventListener('click', fecharAuth);
+
+function fecharAuth() {
+    drawerAuth.classList.remove('aberto');
+    overlayAuth.classList.remove('visivel');
+}
+
+document.getElementById('botao-sair-drawer').addEventListener('click', () => {
+    sessionStorage.removeItem('token');
+    mensagemCarrinho.textContent = '';
+    carrinho.length = 0;
+    renderizarCarrinho();
+    fecharAuth();
+    atualizarTela();
+    carregarProdutos();
+});
+
 // ===== ATUALIZAR TELA =====
 async function atualizarTela() {
     const token = sessionStorage.getItem('token');
     const logado = token !== null;
+    console.log('logado:', logado);
 
-    document.getElementById('area-auth').hidden = logado;
-    botaoSair.hidden = !logado;
+    // 1. Alterna painel login/usuário no drawer de auth
+    document.getElementById('painel-auth').style.display = logado ? 'none' : 'block';
+    document.getElementById('painel-usuario').style.display = logado ? 'flex' : 'none';
+
+    // 2. Drawer do menu lateral
+    
     document.getElementById('botao-meus-pedidos').hidden = !logado;
 
     if (!logado) {
@@ -400,24 +503,15 @@ async function atualizarTela() {
 
         const dados = await resposta.json();
         document.getElementById('form-produto').hidden = !dados.ehDono;
+        
+        // 4. Por enquanto mostra só "Olá!" — backend não tem rota de nome ainda
+        document.getElementById('nome-usuario-drawer').textContent = 'Olá! Você está logado.';
 
     } catch (erro) {
         console.error('Erro ao atualizar tela:', erro);
         document.getElementById('form-produto').hidden = true;
     }
 }
-
-botaoSair.addEventListener('click', () => {
-    areaMeusPedidos.hidden = true;
-    areaMeusPedidos.innerHTML = '';
-    sessionStorage.removeItem('token');
-    mensagemProduto.textContent = '';
-    mensagemCarrinho.textContent = '';
-    carrinho.length = 0;
-    renderizarCarrinho();
-    atualizarTela();
-    carregarProdutos();
-});
 
 // ===== CADASTRO DE PRODUTO =====
 const form = document.getElementById('form-produto');
@@ -460,6 +554,28 @@ document.getElementById('toggle-senha-auth').addEventListener('click', () => {
     campo.type = campo.type === 'password' ? 'text' : 'password';
     botao.innerHTML = campo.type === 'password' ? '<i class="fa fa-eye"></i>' : '<i class="fa fa-eye-slash"></i>';
 });
+
+
+// ===== DRAWER =====
+const drawer = document.getElementById('drawer-menu');
+const overlay = document.getElementById('overlay-menu');
+
+// 1. Abre o drawer
+document.getElementById('botao-menu').addEventListener('click', () => {
+    drawer.classList.add('aberto');
+    overlay.classList.add('visivel');
+});
+
+// 2. Fecha pelo X
+document.getElementById('fechar-menu').addEventListener('click', fecharDrawer);
+
+// 3. Fecha clicando fora
+overlay.addEventListener('click', fecharDrawer);
+
+function fecharDrawer() {
+    drawer.classList.remove('aberto');
+    overlay.classList.remove('visivel');
+}
 
 // ===== AO ABRIR A PÁGINA =====
 atualizarTela().then(() => carregarProdutos());
