@@ -1,0 +1,21 @@
+:root {
+    --cor-primaria: #532677;
+    --cor-primaria-escura: #620d89;
+    --cor-fundo: #f5f5f5;
+    --cor-branco: #ffffff;
+    --cor-texto: #222222;
+    --cor-borda: #dddddd;
+    --altura-header: 60px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+}

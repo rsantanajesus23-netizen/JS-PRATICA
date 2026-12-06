@@ -1,0 +1,44 @@
+.grid-produtos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 16px;
+}
+
+@media (max-width: 600px) {
+    .grid-produtos {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.card-produto {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.card-foto {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+}
+
+.card-info {
+    padding: 10px;
+}
+
+.card-nome {
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.card-preco {
+    font-weight: bold;
+    color: var(--cor-primaria);
+}

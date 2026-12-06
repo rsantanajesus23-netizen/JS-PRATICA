@@ -1,0 +1,34 @@
+header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--altura-header);
+    background: var(--cor-primaria);
+    color: var(--cor-branco);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 100;
+}
+
+#logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.2rem;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+header button {
+    background: none;
+    border: none;
+    color: var(--cor-branco);
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+#icones-header {
+    display: flex;
+    gap: 12px;
+}
