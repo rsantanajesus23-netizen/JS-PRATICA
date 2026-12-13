@@ -1,8 +1,11 @@
 // 1. Recebe o produto como prop
 
-function CardProduto({produto}) {
+import './CardProduto.css'
+
+
+function CardProduto({produto, onClick}) {
     return(
-        <div className="card-produto">
+        <div className="card-produto" onClick={onClick}>
             <div className="card-foto">📦</div>
             <div className="card-info">
                 <p className="card-nome">{produto.nome}</p>
@@ -14,4 +17,3 @@ function CardProduto({produto}) {
 
 export default CardProduto
 
-import './CardProduto.css'

@@ -7,7 +7,6 @@ const app = express();
 app.use(express.static('public'));
 
 const PORT = 3000;
-
 // 1. Lê a chave do .env (process.env guarda as variáveis de ambiente)
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -18,6 +17,14 @@ if (!JWT_SECRET) {
 }
 
 app.use(express.json());
+
+// Libera o React (porta 5173) acessar o servidor
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', 'http://localhost:5173');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  next();
+});
 
 // 3. O e-mail do dono da loja também vem do .env
 const EMAIL_DONO = process.env.EMAIL_DONO;
